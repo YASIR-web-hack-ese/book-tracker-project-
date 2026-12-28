@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Tracker — Personal Reading Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header glass">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">📚</span>
+        <div>
+          <h1>Book Tracker</h1>
+          <p>Your personal reading library &amp; progress log</p>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="addBookBtn" type="button">
+        + Add Book
+      </button>
+    </header>
+
+    <!-- Summary Stats Bar -->
+    <section class="stats-grid" aria-label="Reading summary statistics">
+      <article class="stat-card glass">
+        <span class="stat-label">Total Books</span>
+        <strong class="stat-value" id="statTotal">0</strong>
+      </article>
+      <article class="stat-card glass">
+        <span class="stat-label">Currently Reading</span>
+        <strong class="stat-value accent-blue" id="statReading">0</strong>
+      </article>
+      <article class="stat-card glass">
+        <span class="stat-label">Completed</span>
+        <strong class="stat-value accent-teal" id="statCompleted">0</strong>
+      </article>
+      <article class="stat-card glass">
+        <span class="stat-label">Average Rating</span>
+        <strong class="stat-value accent-amber" id="statRating">0.0</strong>
+      </article>
+    </section>
+
+    <!-- Filter Tabs & Live Search -->
+    <section class="controls glass" aria-label="Filter and search books">
+      <div class="status-tabs" id="statusTabs" role="tablist" aria-label="Filter by reading status">
+        <button class="tab-btn is-active" type="button" data-status="All" role="tab" aria-selected="true">All</button>
+        <button class="tab-btn" type="button" data-status="Want to Read" role="tab" aria-selected="false">Want to Read</button>
+        <button class="tab-btn" type="button" data-status="Currently Reading" role="tab" aria-selected="false">Currently Reading</button>
+        <button class="tab-btn" type="button" data-status="Completed" role="tab" aria-selected="false">Completed</button>
+      </div>
+
+      <div class="search-wrap">
+        <label class="sr-only" for="searchInput">Search by title or author</label>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search by title or author..."
+          autocomplete="off"
+        />
+      </div>
+    </section>
+
+    <!-- Books Grid -->
+    <main>
+      <div class="books-grid" id="booksGrid" aria-live="polite"></div>
+      <div class="empty-state glass" id="emptyState" hidden>
+        <p id="emptyMessage">No books match your filter.</p>
+        <button class="btn btn-primary" id="emptyAddBtn" type="button">+ Add Your First Book</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Book Modal -->
+  <div class="modal-backdrop" id="bookModal" hidden>
+    <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Book</h2>
+        <button class="icon-btn" id="closeModalBtn" type="button" aria-label="Close modal">✕</button>
+      </div>
+
+      <form id="bookForm" novalidate>
+        <input type="hidden" id="bookId" />
+
+        <div class="field-row">
+          <div class="field">
+            <label for="bookTitle">Title *</label>
+            <input id="bookTitle" type="text" required maxlength="140" placeholder="e.g. Deep Work" />
+          </div>
+          <div class="field">
+            <label for="bookAuthor">Author *</label>
+            <input id="bookAuthor" type="text" required maxlength="100" placeholder="e.g. Cal Newport" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="bookGenre">Genre *</label>
+            <input id="bookGenre" type="text" required maxlength="60" placeholder="e.g. Science, Mystery, Travel" />
+          </div>
+          <div class="field">
+            <label for="bookStatus">Status *</label>
+            <select id="bookStatus" required>
+              <option value="Want to Read">Want to Read</option>
+              <option value="Currently Reading">Currently Reading</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row field-row-3">
+          <div class="field">
+            <label for="currentPage">Current Page</label>
+            <input id="currentPage" type="number" min="0" value="0" required />
+          </div>
+          <div class="field">
+            <label for="totalPages">Total Pages *</label>
+            <input id="totalPages" type="number" min="1" value="250" required />
+          </div>
+          <div class="field">
+            <span class="label-text">Rating (1–5)</span>
+            <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Star rating">
+              <button type="button" data-star="1" aria-label="1 star">★</button>
+              <button type="button" data-star="2" aria-label="2 stars">★</button>
+              <button type="button" data-star="3" aria-label="3 stars">★</button>
+              <button type="button" data-star="4" aria-label="4 stars">★</button>
+              <button type="button" data-star="5" aria-label="5 stars">★</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bookNotes">Notes (optional)</label>
+          <textarea id="bookNotes" rows="3" maxlength="500" placeholder="Favorite quotes, takeaways, or thoughts..."></textarea>
+        </div>
+
+        <p class="form-error" id="formError" role="alert" hidden></p>
+
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="cancelModalBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" id="saveBookBtn" type="submit">Save Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop" id="deleteModal" hidden>
+    <div class="modal modal-sm glass" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+      <h2 id="deleteTitle">Delete this book?</h2>
+      <p class="delete-copy" id="deleteCopy">This will permanently remove the book from your library.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="cancelDeleteBtn" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
