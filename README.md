@@ -59,3 +59,12 @@ Sample records checked per category:
   - *The Most Perfect Thing: Inside (and Outside) a Bird's Egg* — £42.96, 4/5, in stock
   - *Immunity: How Elie Metchnikoff Changed the Course of Modern Medicine* — £57.36, 5/5, in stock
   - *Sorting the Beef from the Bull: The Science of Food Fraud Forensics* — £44.74, 4/5, in stock
+
+## Assignment 4: MCP Firecrawl Book Tracker (`src/` & `data/books.json`)
+
+Includes a strict **Pydantic v2** catalog parser, snapshot diff/price tracker, Firecrawl MCP server config (`.mcp.json`, no hardcoded keys), and CLI:
+
+- `uv run python -m src.main parse --input <scraped.md> --output data/books.json` — parses Firecrawl Markdown listings into validated `data/books.json` and reports added/removed/price changes.
+- `uv run python -m src.main report` — prints total books, min/max/average price in GBP, top 5 cheapest books, and optional diff against `--previous <old.json>`.
+- `uv run pytest -v` — runs `tests/test_report.py`, `tests/test_parser.py`, and `tests/test_tracker.py`.
+
